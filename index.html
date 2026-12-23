@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam results | Madharsha-ea-Kadhar Hussain</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<svg viewBox="0 0 60 66" fill="none" stroke="#d3ad4a" stroke-width="2.5" aria-hidden="true"><path d="M6 63V30C6 16 20 12 30 3c10 9 24 13 24 27v33Z"/><path d="M14 50q9-6 16 0 7-6 16 0V34q-9-6-16 0-7-6-16 0ZM30 34v16"/></svg>
+<h1>Madharsha-ea-Kadhar Hussain</h1>
+<p class="ar" lang="ar" dir="rtl">مدرسہ قادر حسین</p>
+<p>Examination results portal</p>
+</header>
+<main>
+<form id="find" class="card noprint">
+<h2>Check your result</h2>
+<div class="grid">
+<label>Exam number<input id="exam" required autocomplete="off"></label>
+<label>Class<select id="cls" required></select></label>
+<button>Show result</button>
+</div>
+<p class="msg" id="msg" role="status"></p>
+</form>
+<section id="out" class="card sheet" hidden></section>
+</main>
+<footer class="noprint"><a href="teacher.html">Teacher login</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SUB=[['qasas','Qasas','قصص'],['arabi','Arabi','عربی'],['urdu','Urdu','اردو'],['hadith','Hadith','حدیث']];
+let db;
+async function load(){
+  try{
+    const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw 0;
+    db=await r.json();
+    $('cls').innerHTML='<option value="">Choose class</option>'+db.classes.map(c=>`<option>${esc(c)}</option>`).join('');
+  }catch{$('msg').textContent='Results could not be loaded. Please refresh the page.'}
+}
+$('find').onsubmit=e=>{
+  e.preventDefault(); if(!db)return;
+  const no=$('exam').value.trim().toLowerCase();
+  const s=db.students.find(x=>x.cls===$('cls').value&&x.exam.toLowerCase()===no);
+  $('out').hidden=!s;
+  $('msg').textContent=s?'':'No result found. Check your exam number and class.';
+  if(!s)return;
+  const total=SUB.reduce((t,[k])=>t+s.marks[k],0);
+  const passed=SUB.every(([k])=>s.marks[k]>=db.pass);
+  const pct=total/4;
+  const grade=!passed?'-':pct>=90?'A+':pct>=75?'A':pct>=60?'B':pct>=50?'C':'D';
+  $('out').innerHTML=`<h2>Statement of marks</h2><p style="text-align:center">${esc(db.examName)}</p>
+  <div class="scroll"><table>
+  <tr><th>Student name</th><td>${esc(s.name)}</td></tr>
+  <tr><th>Roll number</th><td>${esc(s.roll)}</td></tr>
+  <tr><th>Exam number</th><td>${esc(s.exam)}</td></tr>
+  <tr><th>Class</th><td>${esc(s.cls)}</td></tr></table></div>
+  <div class="scroll"><table><thead><tr><th>Subject</th><th class="num">Maximum</th><th class="num">Marks</th><th class="num">Result</th></tr></thead><tbody>
+  ${SUB.map(([k,n,a])=>`<tr><td>${n} (${a})</td><td class="num">100</td><td class="num">${s.marks[k]}</td><td class="num ${s.marks[k]>=db.pass?'pass':'fail'}">${s.marks[k]>=db.pass?'Pass':'Fail'}</td></tr>`).join('')}
+  <tr><th>Total</th><th class="num">400</th><th class="num">${total}</th><th class="num ${passed?'pass':'fail'}">${passed?'PASS':'FAIL'}</th></tr></tbody></table></div>
+  <p><b>Percentage:</b> ${pct.toFixed(2)}% &nbsp; <b>Grade:</b> ${grade}</p>
+  <p style="text-align:right;margin-top:48px">Principal’s signature: ______________</p>
+  <button class="noprint" onclick="print()">Print or save as PDF</button>`;
+  $('out').scrollIntoView();
+};
+load();
+</script>
+</body>
+</html>
