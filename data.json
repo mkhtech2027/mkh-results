@@ -1,28 +1,12 @@
 {
  "examName": "Annual Examination 2026",
  "pass": 35,
- "classes": [
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "6",
-  "7",
-  "8"
+ "classes": ["1","2","3","4","5","6","7","8"],
+ "subjects": [
+  {"id":"qasas","name":"Qasas"},
+  {"id":"arabi","name":"Arabi"},
+  {"id":"urdu","name":"Urdu"},
+  {"id":"hadith","name":"Hadith"}
  ],
- "students": [
-  {
-   "exam": "c101",
-   "roll": "c101",
-   "cls": "1",
-   "name": "arsath",
-   "marks": {
-    "qasas": 40,
-    "arabi": 37,
-    "urdu": 67,
-    "hadith": 88
-   }
-  }
- ]
+ "students": []
 }
